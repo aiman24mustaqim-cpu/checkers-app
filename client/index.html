@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinged — Checkers Online</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 1: AUTH (Login / Sign Up)
+═══════════════════════════════════════════════════════ -->
+<div id="screen-auth" class="screen active">
+  <div class="auth-bg">
+    <div class="auth-board-deco" id="authBoardDeco"></div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-logo">
+      <span class="logo-crown">♔</span>
+      <span class="logo-word">Kinged</span>
+    </div>
+    <p class="auth-tagline">Checkers. Elevated.</p>
+
+    <!-- Tab switcher -->
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Sign In</button>
+      <button class="auth-tab" data-tab="signup">Sign Up</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm" class="auth-form active" autocomplete="off">
+      <div class="field-group">
+        <label>Username or Email</label>
+        <input type="text" id="loginIdentifier" placeholder="Enter username or email" required />
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter password" required />
+      </div>
+      <p class="auth-error hidden" id="loginError"></p>
+      <button type="submit" class="btn-primary w-full">Sign In</button>
+    </form>
+
+    <!-- SIGNUP FORM -->
+    <form id="signupForm" class="auth-form" autocomplete="off">
+      <div class="field-group">
+        <label>Username</label>
+        <input type="text" id="signupUsername" placeholder="Choose a username" required />
+      </div>
+      <div class="field-group">
+        <label>Email</label>
+        <input type="email" id="signupEmail" placeholder="your@email.com" required />
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <input type="password" id="signupPassword" placeholder="Min 6 characters" required minlength="6" />
+      </div>
+      <p class="auth-error hidden" id="signupError"></p>
+      <button type="submit" class="btn-primary w-full">Create Account</button>
+    </form>
+
+    <!-- Guest divider -->
+    <div class="auth-divider"><span>or</span></div>
+    <button id="guestBtn" class="btn-ghost w-full">Continue as Guest</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 2: DASHBOARD
+═══════════════════════════════════════════════════════ -->
+<div id="screen-dashboard" class="screen">
+  <nav class="top-nav">
+    <div class="nav-logo">
+      <span class="logo-crown-sm">♔</span>
+      <span>Kinged</span>
+    </div>
+    <div class="nav-profile" id="navProfile">
+      <div class="nav-avatar" id="navAvatar">?</div>
+      <div class="nav-info">
+        <span class="nav-username" id="navUsername">Guest</span>
+        <span class="nav-rating" id="navRating">— Rating</span>
+      </div>
+      <button class="btn-logout" id="logoutBtn" title="Sign out">⏻</button>
+    </div>
+  </nav>
+
+  <main class="dashboard-main">
+    <!-- Hero / Welcome -->
+    <div class="dash-hero">
+      <h1 class="dash-greeting" id="dashGreeting">Welcome back!</h1>
+      <p class="dash-sub">Ready for your next game?</p>
+    </div>
+
+    <!-- Mode cards -->
+    <div class="mode-grid">
+      <button class="mode-card mode-online" id="playOnlineBtn">
+        <div class="mode-icon">⚡</div>
+        <div class="mode-info">
+          <span class="mode-title">Play Online</span>
+          <span class="mode-desc">Match against real players</span>
+        </div>
+        <div class="mode-arrow">→</div>
+      </button>
+
+      <button class="mode-card mode-bot" id="playBotBtn">
+        <div class="mode-icon">🤖</div>
+        <div class="mode-info">
+          <span class="mode-title">Play vs Bot</span>
+          <span class="mode-desc">3 difficulty levels</span>
+        </div>
+        <div class="mode-arrow">→</div>
+      </button>
+
+      <button class="mode-card mode-local" id="playLocalBtn">
+        <div class="mode-icon">👥</div>
+        <div class="mode-info">
+          <span class="mode-title">Play Local</span>
+          <span class="mode-desc">Pass & play with a friend</span>
+        </div>
+        <div class="mode-arrow">→</div>
+      </button>
+    </div>
+
+    <!-- Stats strip -->
+    <div class="stats-strip" id="statsStrip">
+      <div class="stat-item">
+        <span class="stat-num" id="statRating">800</span>
+        <span class="stat-label">Rating</span>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat-item">
+        <span class="stat-num" id="statWins">0</span>
+        <span class="stat-label">Wins</span>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat-item">
+        <span class="stat-num" id="statLosses">0</span>
+        <span class="stat-label">Losses</span>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat-item">
+        <span class="stat-num" id="statDraws">0</span>
+        <span class="stat-label">Draws</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     MODAL: BOT DIFFICULTY PICKER
+═══════════════════════════════════════════════════════ -->
+<div id="modal-bot" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h2 class="modal-title">Choose Difficulty</h2>
+    <div class="diff-options">
+      <button class="diff-btn" data-level="easy">
+        <span class="diff-icon">🟢</span>
+        <span class="diff-name">Easy</span>
+        <span class="diff-desc">Random moves</span>
+      </button>
+      <button class="diff-btn" data-level="medium">
+        <span class="diff-icon">🟡</span>
+        <span class="diff-name">Medium</span>
+        <span class="diff-desc">Basic strategy</span>
+      </button>
+      <button class="diff-btn" data-level="hard">
+        <span class="diff-icon">🔴</span>
+        <span class="diff-name">Hard</span>
+        <span class="diff-desc">Minimax AI</span>
+      </button>
+    </div>
+    <button class="btn-ghost modal-close" id="closeBotModal">Cancel</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     MODAL: MATCHMAKING WAITING ROOM
+═══════════════════════════════════════════════════════ -->
+<div id="modal-matchmaking" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="mm-spinner"></div>
+    <h2 class="modal-title">Finding Opponent…</h2>
+    <p class="mm-sub" id="mmSubText">Searching for a match</p>
+    <button class="btn-ghost modal-close" id="cancelMatchBtn">Cancel</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 3: GAME
+═══════════════════════════════════════════════════════ -->
+<div id="screen-game" class="screen">
+  <!-- Top bar -->
+  <div class="game-topbar">
+    <button class="back-btn" id="backToMenuBtn">← Menu</button>
+    <div class="game-title-bar">
+      <span class="logo-crown-sm">♔</span>
+      <span id="gameModeLabel">Local Game</span>
+    </div>
+    <div class="game-controls-top">
+      <button class="ctrl-btn" id="restartBtn" title="Restart">↺</button>
+    </div>
+  </div>
+
+  <!-- Main game area -->
+  <div class="game-area">
+
+    <!-- Opponent info (top) -->
+    <div class="player-bar player-bar-top" id="playerBarTop">
+      <div class="pb-avatar" id="topAvatar">B</div>
+      <div class="pb-info">
+        <span class="pb-name" id="topName">Player 2</span>
+        <span class="pb-rating" id="topRating"></span>
+      </div>
+      <div class="pb-pieces" id="topCaptured"></div>
+      <div class="pb-timer hidden" id="topTimer">10:00</div>
+    </div>
+
+    <!-- Board container -->
+    <div class="board-container">
+      <!-- Coord labels -->
+      <div class="coord-cols">
+        <span>a</span><span>b</span><span>c</span><span>d</span>
+        <span>e</span><span>f</span><span>g</span><span>h</span>
+      </div>
+      <div class="coord-rows-wrap">
+        <div class="coord-rows">
+          <span>8</span><span>7</span><span>6</span><span>5</span>
+          <span>4</span><span>3</span><span>2</span><span>1</span>
+        </div>
+        <div class="board" id="board"></div>
+      </div>
+    </div>
+
+    <!-- Current player info (bottom) -->
+    <div class="player-bar player-bar-bottom" id="playerBarBottom">
+      <div class="pb-avatar" id="bottomAvatar">R</div>
+      <div class="pb-info">
+        <span class="pb-name" id="bottomName">Player 1</span>
+        <span class="pb-rating" id="bottomRating"></span>
+      </div>
+      <div class="pb-pieces" id="bottomCaptured"></div>
+      <div class="pb-timer hidden" id="bottomTimer">10:00</div>
+    </div>
+  </div>
+
+  <!-- Sidebar panel -->
+  <div class="game-sidebar">
+    <!-- Turn indicator -->
+    <div class="gs-card turn-card">
+      <div class="turn-indicator" id="turnIndicator">
+        <div class="ti-dot" id="tiDot"></div>
+        <div class="ti-text">
+          <span class="ti-label">Turn</span>
+          <span class="ti-name" id="tiName">Player 1</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div class="gs-card status-card" id="statusCard">
+      <p class="gs-label">Status</p>
+      <p class="status-text" id="statusText">Game in progress</p>
+      <div class="winner-box hidden" id="winnerBox">
+        <span class="winner-trophy">🏆</span>
+        <span id="winnerText" class="winner-name"></span>
+      </div>
+    </div>
+
+    <!-- Move log -->
+    <div class="gs-card movelog-card">
+      <p class="gs-label">Move Log</p>
+      <div class="move-log" id="moveLog">
+        <p class="no-moves">No moves yet</p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="sidebar-actions">
+      <button class="btn-primary" id="sideRestartBtn">New Game</button>
+      <button class="btn-ghost" id="rulesToggle">ℹ Rules</button>
+    </div>
+
+    <!-- Rules -->
+    <div class="rules-box hidden" id="rulesBox">
+      <ul>
+        <li>Move diagonally on dark squares</li>
+        <li>Captures are <strong>mandatory</strong></li>
+        <li>Multi-jumps must be completed</li>
+        <li>Reach the far end to become a <strong>King ♔</strong></li>
+        <li>Kings move in all 4 diagonal directions</li>
+        <li>Win by capturing all pieces or blocking all moves</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     GAME OVER OVERLAY
+═══════════════════════════════════════════════════════ -->
+<div id="overlay-gameover" class="game-overlay hidden">
+  <div class="go-box">
+    <div class="go-crown">♔</div>
+    <h2 id="goTitle">Game Over</h2>
+    <p id="goSubtitle">Player 1 wins!</p>
+    <div class="go-rating-change hidden" id="goRatingChange"></div>
+    <div class="go-actions">
+      <button class="btn-primary" id="goPlayAgain">Play Again</button>
+      <button class="btn-ghost" id="goMenu">Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     TOAST NOTIFICATIONS
+═══════════════════════════════════════════════════════ -->
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
